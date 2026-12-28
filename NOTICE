@@ -1,0 +1,22 @@
+SOVRANO Claud
+Unified Artificial Intelligence Engine
+
+Copyright © 2026 Christopher Chanquet — SOVRANO.
+
+This product includes software and references derived from or compatible with third-party
+projects. The SOVRANO Claud source code is licensed under the Apache License, Version 2.0
+(see LICENSE). Third-party components remain under their own licenses and copyrights.
+
+SOVRANO Claud is an orchestration, routing, memory, security, and API layer. It does not
+include model weights. The Qwen3, Qwen3-Coder, and Qwen-Agent projects and the Qwen model
+weights are works of their respective authors and are not authored, owned, or relicensed by
+SOVRANO or Christopher Chanquet. The "SOVRANO Claud" identity describes this software and
+its system prompt; it does not claim authorship of the underlying Qwen models, weights, or
+upstream code.
+
+Upstream references inspected for compatibility and provenance:
+- QwenLM/Qwen3 (commit 7a2f61ffc7a20d47efcd2bf97f6f2bf52729042e)
+- QwenLM/Qwen3-Coder (commit 33bc6aabd7791ad7b32f7e92104f11f2359ba890)
+- QwenLM/Qwen-Agent (commit 31a4d36d123688581a9e9744427272b33ce940e0)
+
+See THIRD_PARTY_LICENSES.md and docs/LICENSING.md for detailed notices and obligations.

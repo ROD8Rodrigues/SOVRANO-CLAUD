@@ -1,0 +1,119 @@
+{
+  "generated_at": "2026-12-28T14:08:49.105479+00:00",
+  "sovrano_version": "0.1.0",
+  "python_version": "3.12.16",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "router": {
+    "iterations": 200,
+    "overall": {
+      "count": 200,
+      "avg_ms": 1.983,
+      "p50_ms": 1.859,
+      "p95_ms": 2.671,
+      "max_ms": 4.363
+    },
+    "per_category": {
+      "core": {
+        "count": 67,
+        "avg_ms": 1.918,
+        "p50_ms": 1.867,
+        "p95_ms": 2.396,
+        "max_ms": 2.719
+      },
+      "code": {
+        "count": 67,
+        "avg_ms": 1.986,
+        "p50_ms": 1.841,
+        "p95_ms": 2.671,
+        "max_ms": 4.363
+      },
+      "collaboration": {
+        "count": 66,
+        "avg_ms": 2.044,
+        "p50_ms": 1.859,
+        "p95_ms": 3.051,
+        "max_ms": 3.89
+      }
+    },
+    "sample_routes": {
+      "core": "core",
+      "code": "code",
+      "collaboration": "collaboration"
+    }
+  },
+  "memory": {
+    "records_indexed": 320,
+    "bulk_add_total_ms": 319.947,
+    "add": {
+      "count": 320,
+      "avg_ms": 0.999,
+      "p50_ms": 0.885,
+      "p95_ms": 1.816,
+      "max_ms": 3.911
+    },
+    "search": {
+      "count": 40,
+      "avg_ms": 14.574,
+      "p50_ms": 14.273,
+      "p95_ms": 17.883,
+      "max_ms": 21.19
+    },
+    "get": {
+      "count": 40,
+      "avg_ms": 0.128,
+      "p50_ms": 0.106,
+      "p95_ms": 0.238,
+      "max_ms": 0.393
+    },
+    "search_top_k": 5,
+    "average_hits": 5.0,
+    "search_mode": "lexical"
+  },
+  "notes": [
+    "Latências medidas em processo, sem simular respostas de modelo.",
+    "O benchmark de inferência só é incluído com --inference-prompt contra um servidor real."
+  ],
+  "http": {
+    "base_url": "http://127.0.0.1:8765",
+    "health": {
+      "status_code": 200,
+      "latency": {
+        "count": 40,
+        "avg_ms": 2.905,
+        "p50_ms": 2.538,
+        "p95_ms": 3.559,
+        "max_ms": 14.864
+      }
+    },
+    "models": {
+      "status_code": 200,
+      "latency": {
+        "count": 40,
+        "avg_ms": 3.115,
+        "p50_ms": 3.134,
+        "p95_ms": 4.457,
+        "max_ms": 4.823
+      }
+    },
+    "resources": {
+      "status_code": 200,
+      "latency": {
+        "count": 40,
+        "avg_ms": 4.008,
+        "p50_ms": 3.957,
+        "p95_ms": 5.326,
+        "max_ms": 5.561
+      }
+    },
+    "memory_search": {
+      "status_code": 200,
+      "latency": {
+        "count": 40,
+        "avg_ms": 4.736,
+        "p50_ms": 4.335,
+        "p95_ms": 6.992,
+        "max_ms": 10.045
+      }
+    }
+  }
+}

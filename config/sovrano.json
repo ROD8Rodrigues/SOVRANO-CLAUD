@@ -1,0 +1,113 @@
+{
+  "identity": {
+    "name": "SOVRANO Claud",
+    "organization": "SOVRANO",
+    "developer": "Christopher Chanquet",
+    "year": 2026,
+    "category": "Unified Artificial Intelligence Engine",
+    "slogan": "Intelligenza senza compromessi.",
+    "language": "pt-BR",
+    "public_model_id": "sovrano-claud",
+    "copyright_notice": "© 2026 Christopher Chanquet — SOVRANO."
+  },
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8000,
+    "docs_enabled": true,
+    "cors_origins": [
+      "http://localhost:3000",
+      "http://localhost:5173",
+      "http://127.0.0.1:3000",
+      "http://127.0.0.1:5173"
+    ],
+    "log_level": "INFO"
+  },
+  "models": {
+    "core": {
+      "provider": "ollama",
+      "provider_model": "qwen3:1.7b",
+      "context_window": 8192,
+      "estimated_memory_gb": 1.4,
+      "description": "SOVRANO Core — baseado em Qwen3 (conversação, raciocínio, planejamento e análise).",
+      "fallback": null
+    },
+    "code": {
+      "provider": "ollama",
+      "provider_model": "qwen3-coder:30b",
+      "context_window": 8192,
+      "estimated_memory_gb": 18.5,
+      "description": "SOVRANO Code — baseado em Qwen3-Coder (engenharia de software, código, SQL, testes e arquitetura).",
+      "fallback": null
+    }
+  },
+  "routing": {
+    "strategy": "auto",
+    "code_threshold": 0.45,
+    "collaboration_threshold": 0.55,
+    "complexity_threshold": 0.55,
+    "inherit_context": true,
+    "classifier_weight": 0.55,
+    "structure_weight": 0.45
+  },
+  "collaboration": {
+    "enabled": true,
+    "max_stages": 4,
+    "stage_timeout_seconds": 180,
+    "total_timeout_seconds": 420,
+    "consolidator": "core",
+    "verification": {
+      "enabled": false,
+      "commands": [],
+      "timeout_seconds": 60
+    }
+  },
+  "providers": {
+    "ollama": {
+      "enabled": true,
+      "base_url": "http://127.0.0.1:11434",
+      "timeout_seconds": 300
+    },
+    "openai_compat": {
+      "enabled": false,
+      "base_url": "",
+      "api_key_env": "SOVRANO_OPENAI_API_KEY",
+      "timeout_seconds": 300
+    }
+  },
+  "memory": {
+    "database_path": "var/memory.sqlite3",
+    "top_k": 5,
+    "max_chars": 4000,
+    "store_conversations": false,
+    "retention_days": 0,
+    "embedding_provider": "none",
+    "embedding_model": "",
+    "vector_weight": 0.6
+  },
+  "resources": {
+    "max_concurrent_requests": 2,
+    "idle_unload_seconds": 900,
+    "idle_check_interval_seconds": 30,
+    "enforce_memory_budget": true,
+    "memory_budget_fraction": 0.7,
+    "allowed_workspace_roots": [],
+    "tool_max_iterations": 4
+  },
+  "tools": {
+    "builtin_enabled": true,
+    "auto_builtin_tools": false,
+    "max_file_bytes": 65536
+  },
+  "security": {
+    "api_key": "",
+    "admin_api_key": "",
+    "allow_loopback_without_auth": true
+  },
+  "limits": {
+    "max_messages": 200,
+    "max_message_chars": 200000,
+    "max_tokens_default": 2048,
+    "max_tokens_limit": 8192,
+    "request_timeout_seconds": 300
+  }
+}

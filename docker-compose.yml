@@ -1,0 +1,24 @@
+services:
+  sovrano-claud:
+    build: .
+    container_name: sovrano-claud
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      SOVRANO_CONFIG_PATH: /app/config/sovrano.json
+      SOVRANO_HOST: 0.0.0.0
+      SOVRANO_PORT: "8000"
+      SOVRANO_MEMORY_DB: /app/var/memory.sqlite3
+      SOVRANO_OLLAMA_ENABLED: "true"
+      SOVRANO_OLLAMA_BASE_URL: http://host.docker.internal:11434
+      SOVRANO_API_KEY: ${SOVRANO_API_KEY:-}
+      SOVRANO_ADMIN_API_KEY: ${SOVRANO_ADMIN_API_KEY:-}
+      SOVRANO_ALLOW_LOOPBACK_WITHOUT_AUTH: "true"
+    volumes:
+      - sovrano-var:/app/var
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+volumes:
+  sovrano-var:
