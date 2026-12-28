@@ -1,3 +1,5 @@
+# Copyright © 2026 Christopher Chanquet — SOVRANO.
+
 from __future__ import annotations
 
 import argparse
@@ -19,16 +21,26 @@ def _build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command")
 
     serve = subparsers.add_parser("serve", help="Inicia o servidor HTTP local.")
-    serve.add_argument("--config", type=Path, default=None, help="Caminho do arquivo de configuração.")
+    serve.add_argument(
+        "--config", type=Path, default=None, help="Caminho do arquivo de configuração."
+    )
     serve.add_argument("--host", default=None, help="Sobrescreve o host configurado.")
     serve.add_argument("--port", type=int, default=None, help="Sobrescreve a porta configurada.")
     serve.add_argument("--log-level", default=None, help="Sobrescreve o nível de log.")
 
-    validate = subparsers.add_parser("validate-config", help="Valida a configuração e imprime um resumo.")
-    validate.add_argument("--config", type=Path, default=None, help="Caminho do arquivo de configuração.")
+    validate = subparsers.add_parser(
+        "validate-config", help="Valida a configuração e imprime um resumo."
+    )
+    validate.add_argument(
+        "--config", type=Path, default=None, help="Caminho do arquivo de configuração."
+    )
 
-    config_command = subparsers.add_parser("show-config", help="Exibe a configuração efetiva sem segredos.")
-    config_command.add_argument("--config", type=Path, default=None, help="Caminho do arquivo de configuração.")
+    config_command = subparsers.add_parser(
+        "show-config", help="Exibe a configuração efetiva sem segredos."
+    )
+    config_command.add_argument(
+        "--config", type=Path, default=None, help="Caminho do arquivo de configuração."
+    )
     return parser
 
 

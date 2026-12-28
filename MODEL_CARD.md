@@ -8,6 +8,7 @@
 - **Ano**: 2026
 - **Categoria**: Unified Artificial Intelligence Engine
 - **Slogan**: Intelligenza senza compromessi.
+- **Slogan técnico**: One Identity. Multiple Intelligence Engines.
 - **Idioma principal**: pt-BR
 - **ID público do modelo**: `sovrano-claud`
 - **Aviso de copyright**: `© 2026 Christopher Chanquet — SOVRANO.`

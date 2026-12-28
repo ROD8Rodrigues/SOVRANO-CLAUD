@@ -1,3 +1,5 @@
+# Copyright © 2026 Christopher Chanquet — SOVRANO.
+
 from __future__ import annotations
 
 import pytest
@@ -64,7 +66,9 @@ def test_complex_planning_plus_implementation_routes_to_collaboration() -> None:
     assert "Consolidad" in decision.reason or "consolidado" in decision.reason.lower()
 
 
-@pytest.mark.parametrize("strategy,expected", [("core", "core"), ("code", "code"), ("collaboration", "collaboration")])
+@pytest.mark.parametrize(
+    "strategy,expected", [("core", "core"), ("code", "code"), ("collaboration", "collaboration")]
+)
 def test_explicit_strategy_overrides_classifier(strategy: str, expected: str) -> None:
     decision = _decide("Olá, tudo bem?", strategy=strategy)
     assert decision.route == expected

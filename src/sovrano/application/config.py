@@ -1,12 +1,14 @@
+# Copyright © 2026 Christopher Chanquet — SOVRANO.
+
 from __future__ import annotations
 
 import json
 import os
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from dotenv import load_dotenv
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, Field, ValidationError, field_validator, model_validator
 
 from sovrano.domain.errors import ConfigurationError
 from sovrano.version import SYSTEM_PROMPT_VERSION
@@ -84,7 +86,9 @@ class VerificationConfig(BaseModel):
     def validate_commands(cls, commands: list[list[str]]) -> list[list[str]]:
         for command in commands:
             if not command or any(not part.strip() for part in command):
-                raise ValueError("cada comando de verificação deve ser uma lista não vazia de argumentos")
+                raise ValueError(
+                    "cada comando de verificação deve ser uma lista não vazia de argumentos"
+                )
         return commands
 
 
@@ -223,17 +227,26 @@ def _env_int(name: str) -> int | None:
         raise ConfigurationError(f"Valor inteiro inválido para {name}.") from exc
 
 
-def _apply_env_overrides(data: dict[str, object]) -> dict[str, object]:
-    server = dict(data.get("server") or {})
-    providers = dict(data.get("providers") or {})
-    ollama = dict(providers.get("ollama") or {})
-    openai_compat = dict(providers.get("openai_compat") or {})
-    models = dict(data.get("models") or {})
-    core = dict(models.get("core") or {})
-    code = dict(models.get("code") or {})
-    routing = dict(data.get("routing") or {})
-    memory = dict(data.get("memory") or {})
-    security = dict(data.get("security") or {})
+def _config_section(data: dict[str, Any], name: str) -> dict[str, Any]:
+    section = data.get(name)
+    if section is None:
+        return {}
+    if not isinstance(section, dict):
+        raise ConfigurationError(f"Configuração inválida: '{name}' deve ser um objeto JSON.")
+    return section.copy()
+
+
+def _apply_env_overrides(data: dict[str, Any]) -> dict[str, Any]:
+    server = _config_section(data, "server")
+    providers = _config_section(data, "providers")
+    ollama = _config_section(providers, "ollama")
+    openai_compat = _config_section(providers, "openai_compat")
+    models = _config_section(data, "models")
+    core = _config_section(models, "core")
+    code = _config_section(models, "code")
+    routing = _config_section(data, "routing")
+    memory = _config_section(data, "memory")
+    security = _config_section(data, "security")
 
     if value := _env_str("SOVRANO_HOST"):
         server["host"] = value
@@ -298,7 +311,9 @@ def _apply_env_overrides(data: dict[str, object]) -> dict[str, object]:
 def load_config(config_path: Path | str | None = None) -> AppConfig:
     load_dotenv(override=False)
     env_path = _env_str("SOVRANO_CONFIG_PATH")
-    resolved = Path(config_path) if config_path else Path(env_path) if env_path else default_config_path()
+    resolved = (
+        Path(config_path) if config_path else Path(env_path) if env_path else default_config_path()
+    )
     if not resolved.is_absolute():
         resolved = Path.cwd() / resolved
     if not resolved.exists():
@@ -312,8 +327,12 @@ def load_config(config_path: Path | str | None = None) -> AppConfig:
     data = _apply_env_overrides(raw)
     try:
         return AppConfig.model_validate(data)
-    except Exception as exc:
-        raise ConfigurationError(f"Configuração inválida: {exc}") from exc
+    except ValidationError as exc:
+        details = "; ".join(
+            f"{'.'.join(map(str, error['loc']))}: {error['type']}"
+            for error in exc.errors(include_input=False, include_context=False)
+        )
+        raise ConfigurationError(f"Configuração inválida: {details}") from None
 
 
 def resolve_path(value: str | Path, *, base: Path | None = None) -> Path:

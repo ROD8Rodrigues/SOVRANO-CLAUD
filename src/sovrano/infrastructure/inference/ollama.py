@@ -1,3 +1,5 @@
+# Copyright © 2026 Christopher Chanquet — SOVRANO.
+
 from __future__ import annotations
 
 import json
@@ -92,7 +94,9 @@ class OllamaProvider(InferenceProvider):
             function = call.get("function") or {}
             arguments = function.get("arguments")
             if not isinstance(arguments, str):
-                arguments = json.dumps(arguments if arguments is not None else {}, ensure_ascii=False)
+                arguments = json.dumps(
+                    arguments if arguments is not None else {}, ensure_ascii=False
+                )
             normalized.append(
                 {
                     "id": call.get("id") or f"call_ollama_{index}",
@@ -194,7 +198,11 @@ class OllamaProvider(InferenceProvider):
             )
         payload = response.json()
         models = payload.get("models") if isinstance(payload, dict) else []
-        return [str(item.get("name")) for item in models or [] if isinstance(item, dict) and item.get("name")]
+        return [
+            str(item.get("name"))
+            for item in models or []
+            if isinstance(item, dict) and item.get("name")
+        ]
 
     async def running_models(self) -> list[str]:
         try:
@@ -210,7 +218,11 @@ class OllamaProvider(InferenceProvider):
             )
         payload = response.json()
         models = payload.get("models") if isinstance(payload, dict) else []
-        return [str(item.get("name")) for item in models or [] if isinstance(item, dict) and item.get("name")]
+        return [
+            str(item.get("name"))
+            for item in models or []
+            if isinstance(item, dict) and item.get("name")
+        ]
 
     async def _generate_keep_alive(self, model: str, keep_alive: int | str) -> None:
         try:

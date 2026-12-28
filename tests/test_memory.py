@@ -1,3 +1,5 @@
+# Copyright © 2026 Christopher Chanquet — SOVRANO.
+
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
@@ -26,9 +28,15 @@ class FakeEmbedder:
                 0.0,
                 0.0,
             ]
-            vector[0] = normalized.count("gato") + normalized.count("felino") + normalized.count("ração")
-            vector[1] = normalized.count("viagem") + normalized.count("praia") + normalized.count("hotel")
-            vector[2] = normalized.count("python") + normalized.count("código") + normalized.count("função")
+            vector[0] = (
+                normalized.count("gato") + normalized.count("felino") + normalized.count("ração")
+            )
+            vector[1] = (
+                normalized.count("viagem") + normalized.count("praia") + normalized.count("hotel")
+            )
+            vector[2] = (
+                normalized.count("python") + normalized.count("código") + normalized.count("função")
+            )
             vector[3] = 0.01
             vectors.append(vector)
         return vectors
@@ -134,7 +142,9 @@ async def test_memory_search_with_embeddings_uses_hybrid_mode(tmp_path: Path) ->
         embedding_model="fake-embed",
     )
     embedder = FakeEmbedder()
-    service = SharedMemoryService(SqliteMemoryRepository(config.database_path), config, embedder=embedder)
+    service = SharedMemoryService(
+        SqliteMemoryRepository(config.database_path), config, embedder=embedder
+    )
     await service.add(content="Meu gato prefere ração de salmão.", kind="fact")
     await service.add(content="Hotel reservado para a viagem de férias na praia.", kind="project")
     hits, mode = await service.search("cuidados com felino")

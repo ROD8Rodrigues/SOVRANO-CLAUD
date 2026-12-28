@@ -1,3 +1,5 @@
+# Copyright © 2026 Christopher Chanquet — SOVRANO.
+
 from __future__ import annotations
 
 import logging
@@ -199,7 +201,9 @@ class OpenAICompatibleProvider(InferenceProvider):
             )
         payload = response.json()
         data = payload.get("data") if isinstance(payload, dict) else []
-        return [str(item.get("id")) for item in data or [] if isinstance(item, dict) and item.get("id")]
+        return [
+            str(item.get("id")) for item in data or [] if isinstance(item, dict) and item.get("id")
+        ]
 
     async def running_models(self) -> list[str]:
         return []

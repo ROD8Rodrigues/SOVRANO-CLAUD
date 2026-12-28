@@ -1,3 +1,5 @@
+# Copyright © 2026 Christopher Chanquet — SOVRANO.
+
 from __future__ import annotations
 
 import logging
@@ -19,7 +21,9 @@ class ProviderRegistry:
     def get(self, name: str) -> InferenceProvider:
         provider = self._providers.get(name)
         if provider is None:
-            raise ConfigurationError(f"Provedor '{name}' não está habilitado ou não foi configurado.")
+            raise ConfigurationError(
+                f"Provedor '{name}' não está habilitado ou não foi configurado."
+            )
         return provider
 
     def has(self, name: str) -> bool:

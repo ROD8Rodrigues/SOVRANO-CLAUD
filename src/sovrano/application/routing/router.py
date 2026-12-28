@@ -1,3 +1,5 @@
+# Copyright © 2026 Christopher Chanquet — SOVRANO.
+
 from __future__ import annotations
 
 import logging
@@ -41,7 +43,9 @@ class ModelRouter:
             reason = f"Estratégia explícita de roteamento: {effective_strategy}."
         else:
             route, reason = self._auto_route(profile)
-        engines: list[Literal["core", "code"]] = ["core"] if route == "core" else ["code"] if route == "code" else ["core", "code"]
+        engines: list[Literal["core", "code"]] = (
+            ["core"] if route == "core" else ["code"] if route == "code" else ["core", "code"]
+        )
         logger.debug(
             "Roteamento decidido route=%s code=%.3f collaboration=%.3f complexity=%.3f context_inherited=%s",
             route,
@@ -65,7 +69,8 @@ class ModelRouter:
             profile.signals.get("structural_collaboration", 0.0) >= MIN_STRUCTURAL_COLLABORATION
         )
         if profile.collaboration_score >= self._config.collaboration_threshold and (
-            profile.code_score >= MIN_CODE_SCORE_FOR_COLLABORATION or has_strong_collaboration_structure
+            profile.code_score >= MIN_CODE_SCORE_FOR_COLLABORATION
+            or has_strong_collaboration_structure
         ):
             return (
                 "collaboration",
@@ -73,6 +78,12 @@ class ModelRouter:
             )
         if profile.code_score >= self._config.code_threshold:
             return "code", "Sinais de engenharia de software/código acima do limite configurado."
-        if profile.complexity_score >= self._config.complexity_threshold and profile.code_score >= 0.3:
+        if (
+            profile.complexity_score >= self._config.complexity_threshold
+            and profile.code_score >= 0.3
+        ):
             return "code", "Tarefa complexa com contexto técnico de implementação."
-        return "core", "Tarefa geral, de conversação, planejamento ou raciocínio sem necessidade predominante de código."
+        return (
+            "core",
+            "Tarefa geral, de conversação, planejamento ou raciocínio sem necessidade predominante de código.",
+        )

@@ -1,3 +1,5 @@
+# Copyright © 2026 Christopher Chanquet — SOVRANO.
+
 from __future__ import annotations
 
 import asyncio
@@ -235,7 +237,9 @@ class SovranoEngine:
                 self._config.server.host,
             )
         if self._config.resources.idle_unload_seconds > 0:
-            self._idle_task = asyncio.create_task(self._idle_unload_loop(), name="sovrano-idle-unload")
+            self._idle_task = asyncio.create_task(
+                self._idle_unload_loop(), name="sovrano-idle-unload"
+            )
 
     async def shutdown(self) -> None:
         self._shutdown_event.set()
@@ -246,8 +250,6 @@ class SovranoEngine:
             self._idle_task = None
         await self._providers.close_all()
         self._memory.close()
-
-    # ------------------------------------------------------------------ availability
 
     def invalidate_availability_cache(self) -> None:
         self._availability_cache = None
@@ -290,9 +292,7 @@ class SovranoEngine:
             reasons.append(compat_reason or "Modelo incompatível com o orçamento de memória.")
         if not self._providers.has(slot_config.provider):
             configured = False
-            reasons.append(
-                f"Provedor '{slot_config.provider}' não está habilitado ou configurado."
-            )
+            reasons.append(f"Provedor '{slot_config.provider}' não está habilitado ou configurado.")
         else:
             provider = self._providers.get(slot_config.provider)
             try:
@@ -314,7 +314,11 @@ class SovranoEngine:
             except SovranoError as exc:
                 reasons.append(f"Provedor '{slot_config.provider}' indisponível: {exc.message}")
             except Exception as exc:
-                logger.warning("Falha ao consultar provedor %s: %s", slot_config.provider, exc)
+                logger.warning(
+                    "Falha ao consultar provedor %s tipo=%s",
+                    slot_config.provider,
+                    type(exc).__name__,
+                )
                 reasons.append(f"Provedor '{slot_config.provider}' indisponível: {exc}")
         available = configured and provider_available and installed and compatible
         return ModelAvailability(
@@ -357,13 +361,8 @@ class SovranoEngine:
     ) -> tuple[bool, str | None]:
         if not self._providers.has(fallback.provider):
             return False, f"provedor '{fallback.provider}' não está habilitado"
-        if (
-            self._config.resources.enforce_memory_budget
-            and fallback.estimated_memory_gb > 0
-        ):
-            budget_gb = (
-                snapshot.memory_total_gb * self._config.resources.memory_budget_fraction
-            )
+        if self._config.resources.enforce_memory_budget and fallback.estimated_memory_gb > 0:
+            budget_gb = snapshot.memory_total_gb * self._config.resources.memory_budget_fraction
             if fallback.estimated_memory_gb > budget_gb:
                 return (
                     False,
@@ -376,7 +375,10 @@ class SovranoEngine:
         except SovranoError as exc:
             return False, f"provedor indisponível: {exc.message}"
         if not self._model_installed(models, fallback.model):
-            return False, f"modelo '{fallback.model}' não instalado no provedor '{fallback.provider}'"
+            return (
+                False,
+                f"modelo '{fallback.model}' não instalado no provedor '{fallback.provider}'",
+            )
         return True, None
 
     async def _resolve_slot(
@@ -428,8 +430,6 @@ class SovranoEngine:
     def _mark_used(self, resolved: ResolvedModel) -> None:
         self._last_used[f"{resolved.provider_name}:{resolved.model}"] = time.monotonic()
 
-    # ------------------------------------------------------------------ preparation
-
     def _validate_request(self, request: EngineRequest) -> None:
         if not request.messages:
             raise ValidationError("A lista de mensagens não pode ficar vazia.")
@@ -458,10 +458,14 @@ class SovranoEngine:
                     "Cada ferramenta deve seguir o formato OpenAI com function.name."
                 )
 
-    def _build_tools(self, request: EngineRequest) -> tuple[list[dict[str, Any]] | None, Any | None]:
+    def _build_tools(
+        self, request: EngineRequest
+    ) -> tuple[list[dict[str, Any]] | None, Any | None]:
         client_tools = list(request.tools or [])
         client_names = {
-            tool["function"]["name"] for tool in client_tools if isinstance(tool.get("function"), dict)
+            tool["function"]["name"]
+            for tool in client_tools
+            if isinstance(tool.get("function"), dict)
         }
         builtin_definitions: list[dict[str, Any]] = []
         if self._config.tools.auto_builtin_tools and self._tools.names():
@@ -520,7 +524,9 @@ class SovranoEngine:
                     memory_hits_count = len(hits)
                     memory_context = self._memory.format_context(hits)
                 except Exception as exc:
-                    logger.warning("Falha ao recuperar memória para a requisição: %s", exc)
+                    logger.warning(
+                        "Falha ao recuperar memória para a requisição tipo=%s", type(exc).__name__
+                    )
                     memory_mode = "error_fallback"
             else:
                 memory_mode = "empty"
@@ -561,8 +567,6 @@ class SovranoEngine:
             started_perf=started_perf,
             user_text=self._router.extract_user_text(request.messages),
         )
-
-    # ------------------------------------------------------------------ streaming primitives
 
     async def _next_chunk(
         self,
@@ -675,7 +679,9 @@ class SovranoEngine:
             usage=usage or TokenUsage(),
         )
 
-    def _stage_deadline(self, prepared: PreparedRequest, loop_now: float, timeout_seconds: float) -> float:
+    def _stage_deadline(
+        self, prepared: PreparedRequest, loop_now: float, timeout_seconds: float
+    ) -> float:
         return min(prepared.deadline, loop_now + timeout_seconds)
 
     @staticmethod
@@ -765,8 +771,6 @@ class SovranoEngine:
             tool_choice = None
         raise ToolError("Limite máximo de iterações de ferramentas atingido.", status_code=502)
 
-    # ------------------------------------------------------------------ single completion
-
     async def _complete_single(
         self,
         prepared: PreparedRequest,
@@ -798,8 +802,6 @@ class SovranoEngine:
             },
         )
         return result
-
-    # ------------------------------------------------------------------ collaboration
 
     async def _run_collaboration_stages(
         self,
@@ -873,7 +875,9 @@ class SovranoEngine:
         verification_report = await self._run_authorized_verification(prepared)
         verification_block = verification_report.format_for_prompt()
         if len(verification_block) > MAX_VERIFICATION_OUTPUT_CHARS:
-            verification_block = verification_block[:MAX_VERIFICATION_OUTPUT_CHARS] + "\n...[truncado]"
+            verification_block = (
+                verification_block[:MAX_VERIFICATION_OUTPUT_CHARS] + "\n...[truncado]"
+            )
         review_extra = (
             f"Pedido original do usuário:\n{prepared.user_text}\n\n"
             f"Plano:\n{plan_text}\n\n"
@@ -962,9 +966,13 @@ class SovranoEngine:
                 reason="execução não autorizada pelo usuário nesta requisição",
             )
         if not verification_config.enabled:
-            return VerificationReport(executed=False, reason="verificação desabilitada na configuração")
+            return VerificationReport(
+                executed=False, reason="verificação desabilitada na configuração"
+            )
         if not verification_config.commands:
-            return VerificationReport(executed=False, reason="nenhum comando de verificação configurado")
+            return VerificationReport(
+                executed=False, reason="nenhum comando de verificação configurado"
+            )
         cwd = await asyncio.to_thread(self._resolve_workspace_cwd)
         if cwd is None:
             return VerificationReport(
@@ -989,8 +997,7 @@ class SovranoEngine:
         started = time.perf_counter()
         final_options = prepared.request.options.model_copy(
             update={
-                "num_ctx": prepared.request.options.num_ctx
-                or state.resolved_final.context_window
+                "num_ctx": prepared.request.options.num_ctx or state.resolved_final.context_window
             }
         )
         final_result = await self._collect_provider(
@@ -1011,7 +1018,10 @@ class SovranoEngine:
         }
         metadata_extra = {
             **state.metadata_extra,
-            "stage_timings_ms": {**state.metadata_extra.get("stage_timings_ms", {}), "consolidate_ms": round(consolidate_ms, 2)},
+            "stage_timings_ms": {
+                **state.metadata_extra.get("stage_timings_ms", {}),
+                "consolidate_ms": round(consolidate_ms, 2),
+            },
         }
         final_result.metadata = prepared.base_metadata(
             route="collaboration",
@@ -1025,8 +1035,6 @@ class SovranoEngine:
             extra=metadata_extra,
         )
         return final_result
-
-    # ------------------------------------------------------------------ public operations
 
     async def complete(self, request: EngineRequest, token=None) -> EngineResult:
         from sovrano.application.orchestration.generation import CancellationToken
@@ -1046,9 +1054,7 @@ class SovranoEngine:
                     state = await self._run_collaboration_stages(
                         prepared, availability, cancellation_token
                     )
-                    result = await self._complete_collaboration(
-                        prepared, state, cancellation_token
-                    )
+                    result = await self._complete_collaboration(prepared, state, cancellation_token)
                 else:
                     resolved = await self._resolve_slot(prepared.decision.route, availability)
                     self._mark_used(resolved)
@@ -1110,7 +1116,9 @@ class SovranoEngine:
                     deadline=prepared.deadline,
                 )
                 try:
-                    first_chunk = await self._prime(provider_iterator, cancellation_token, prepared.deadline)
+                    first_chunk = await self._prime(
+                        provider_iterator, cancellation_token, prepared.deadline
+                    )
                 except BaseException:
                     with suppress(Exception):
                         await provider_iterator.aclose()
@@ -1158,9 +1166,7 @@ class SovranoEngine:
                 return buffered_generator()
             messages = prepared.build_messages()
             options = prepared.request.options.model_copy(
-                update={
-                    "num_ctx": prepared.request.options.num_ctx or resolved.context_window
-                }
+                update={"num_ctx": prepared.request.options.num_ctx or resolved.context_window}
             )
             provider_iterator = self._iter_provider_stream(
                 resolved.provider,
@@ -1173,7 +1179,9 @@ class SovranoEngine:
                 deadline=prepared.deadline,
             )
             try:
-                first_chunk = await self._prime(provider_iterator, cancellation_token, prepared.deadline)
+                first_chunk = await self._prime(
+                    provider_iterator, cancellation_token, prepared.deadline
+                )
             except BaseException:
                 with suppress(Exception):
                     await provider_iterator.aclose()
@@ -1353,9 +1361,9 @@ class SovranoEngine:
                     },
                 )
         except Exception as exc:
-            logger.warning("Falha ao armazenar conversa na memória compartilhada: %s", exc)
-
-    # ------------------------------------------------------------------ admin/status
+            logger.warning(
+                "Falha ao armazenar conversa na memória compartilhada tipo=%s", type(exc).__name__
+            )
 
     async def load_model(self, slot: str, keep_alive_seconds: int | None = None) -> dict[str, Any]:
         normalized = self._normalize_slot(slot)
@@ -1369,7 +1377,11 @@ class SovranoEngine:
             raise ModelUnavailableError(status.reason or "Modelo não instalado.")
         slot_config = self._slot_config(normalized)
         provider = self._providers.get(slot_config.provider)
-        ttl = keep_alive_seconds if keep_alive_seconds is not None else self._config.resources.idle_unload_seconds
+        ttl = (
+            keep_alive_seconds
+            if keep_alive_seconds is not None
+            else self._config.resources.idle_unload_seconds
+        )
         await provider.load_model(slot_config.provider_model, max(0, ttl))
         self._mark_used(
             ResolvedModel(
@@ -1419,7 +1431,9 @@ class SovranoEngine:
             "sovrano_code": "code",
         }
         if normalized not in mapping:
-            raise ValidationError("Slot inválido. Use 'core' (ou 'sovrano-core') ou 'code' (ou 'sovrano-code').")
+            raise ValidationError(
+                "Slot inválido. Use 'core' (ou 'sovrano-core') ou 'code' (ou 'sovrano-code')."
+            )
         return mapping[normalized]
 
     async def _idle_unload_loop(self) -> None:
@@ -1434,7 +1448,9 @@ class SovranoEngine:
             await self._unload_idle_models(idle_seconds)
 
     async def _unload_idle_models(self, idle_seconds: int | None = None) -> int:
-        threshold = idle_seconds if idle_seconds is not None else self._config.resources.idle_unload_seconds
+        threshold = (
+            idle_seconds if idle_seconds is not None else self._config.resources.idle_unload_seconds
+        )
         if threshold <= 0:
             return 0
         now = time.monotonic()
@@ -1507,9 +1523,7 @@ class SovranoEngine:
 
     async def model_status(self) -> dict[str, Any]:
         availability = await self.get_availability()
-        return {
-            slot: availability[slot].model_dump() for slot in SLOT_NAMES
-        }
+        return {slot: availability[slot].model_dump() for slot in SLOT_NAMES}
 
     def config_summary(self) -> dict[str, Any]:
         return {

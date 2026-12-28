@@ -10,6 +10,8 @@ venv/
 *.egg-info/
 .pytest_cache/
 .ruff_cache/
+.mypy_cache/
+.cache/
 .coverage
 htmlcov/
 
@@ -20,11 +22,18 @@ var/
 data/
 logs/
 models/
+huggingface_cache/
+model_weights/
+checkpoints/
+memory_data/
+private_data/
+training/output/
 *.gguf
 *.safetensors
 *.bin
 *.pt
 *.pth
+*.ckpt
 *.onnx
 
 # SQLite and local databases

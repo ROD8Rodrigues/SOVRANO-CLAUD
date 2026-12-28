@@ -1,3 +1,5 @@
+# Copyright © 2026 Christopher Chanquet — SOVRANO.
+
 from __future__ import annotations
 
 import json
@@ -27,10 +29,7 @@ def load_rows() -> Dataset:
                 continue
             record = json.loads(line)
             messages = record["messages"]
-            prompt_parts = [
-                f"{message['role']}: {message['content']}"
-                for message in messages[:-1]
-            ]
+            prompt_parts = [f"{message['role']}: {message['content']}" for message in messages[:-1]]
             rows.append(
                 {
                     "prompt": "\n".join(prompt_parts) + "\nassistant:",
@@ -79,9 +78,11 @@ def main() -> None:
             target_modules=["q_proj", "k_proj", "v_proj", "o_proj"],
         ),
     )
-    dataset = load_rows().map(
-        lambda example: tokenize(example, tokenizer, max_length=2048)
-    ).remove_columns(["prompt", "completion"])
+    dataset = (
+        load_rows()
+        .map(lambda example: tokenize(example, tokenizer, max_length=2048))
+        .remove_columns(["prompt", "completion"])
+    )
     trainer = Trainer(
         model=model,
         train_dataset=dataset,

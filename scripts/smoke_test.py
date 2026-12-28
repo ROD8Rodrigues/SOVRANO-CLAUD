@@ -1,3 +1,5 @@
+# Copyright © 2026 Christopher Chanquet — SOVRANO.
+
 from __future__ import annotations
 
 import argparse
@@ -116,9 +118,7 @@ def run_smoke(base_url: str, *, memory: bool, chat: bool) -> dict[str, object]:
                 "status_code": clear_without_confirm.status_code,
             }
             if record_id:
-                deleted = client.delete(
-                    f"{base}/api/memory/{record_id}", headers=admin_headers
-                )
+                deleted = client.delete(f"{base}/api/memory/{record_id}", headers=admin_headers)
                 results["memory_delete_own_record"] = {
                     "status_code": deleted.status_code,
                     "deleted": deleted.json().get("deleted"),

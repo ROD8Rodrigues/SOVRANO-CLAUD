@@ -4,6 +4,14 @@
 .tools
 .pytest_cache
 .ruff_cache
+.mypy_cache
+.cache
+huggingface_cache
+model_weights
+checkpoints
+memory_data
+private_data
+training/output
 references
 var
 data
@@ -17,6 +25,7 @@ models
 *.bin
 *.pt
 *.pth
+*.ckpt
 *.onnx
 .env
 .env.*

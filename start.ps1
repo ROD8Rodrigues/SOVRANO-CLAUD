@@ -1,3 +1,5 @@
+# Copyright © 2026 Christopher Chanquet — SOVRANO.
+
 param(
     [Parameter(ValueFromRemainingArguments = $true)]
     [string[]]$CliArgs

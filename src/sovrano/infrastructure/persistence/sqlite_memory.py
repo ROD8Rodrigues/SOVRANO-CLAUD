@@ -1,3 +1,5 @@
+# Copyright © 2026 Christopher Chanquet — SOVRANO.
+
 from __future__ import annotations
 
 import json
@@ -190,8 +192,12 @@ class SqliteMemoryRepository(MemoryRepository):
 
     def delete(self, record_id: str) -> bool:
         with self._lock:
-            cursor = self._connection.execute("DELETE FROM memory_records WHERE id = ?", (record_id,))
-            self._connection.execute("DELETE FROM memory_embeddings WHERE record_id = ?", (record_id,))
+            cursor = self._connection.execute(
+                "DELETE FROM memory_records WHERE id = ?", (record_id,)
+            )
+            self._connection.execute(
+                "DELETE FROM memory_embeddings WHERE record_id = ?", (record_id,)
+            )
             self._connection.commit()
         return cursor.rowcount > 0
 
@@ -219,7 +225,10 @@ class SqliteMemoryRepository(MemoryRepository):
                     ).fetchall()
                 ]
             else:
-                ids = [row["id"] for row in self._connection.execute("SELECT id FROM memory_records").fetchall()]
+                ids = [
+                    row["id"]
+                    for row in self._connection.execute("SELECT id FROM memory_records").fetchall()
+                ]
             if not ids:
                 return 0
             placeholders = ",".join("?" for _ in ids)
@@ -274,7 +283,9 @@ class SqliteMemoryRepository(MemoryRepository):
 
     def get_embeddings(self) -> dict[str, list[float]]:
         with self._lock:
-            rows = self._connection.execute("SELECT record_id, vector FROM memory_embeddings").fetchall()
+            rows = self._connection.execute(
+                "SELECT record_id, vector FROM memory_embeddings"
+            ).fetchall()
         embeddings: dict[str, list[float]] = {}
         for row in rows:
             try:
@@ -300,7 +311,9 @@ class SqliteMemoryRepository(MemoryRepository):
 
     def delete_embedding(self, record_id: str) -> None:
         with self._lock:
-            self._connection.execute("DELETE FROM memory_embeddings WHERE record_id = ?", (record_id,))
+            self._connection.execute(
+                "DELETE FROM memory_embeddings WHERE record_id = ?", (record_id,)
+            )
             self._connection.commit()
 
     def count(self) -> int:

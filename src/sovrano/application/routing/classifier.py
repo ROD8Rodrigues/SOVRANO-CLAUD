@@ -1,3 +1,5 @@
+# Copyright © 2026 Christopher Chanquet — SOVRANO.
+
 from __future__ import annotations
 
 import math
@@ -240,7 +242,10 @@ DELIVERABLE_PAIRS = [
     ({"frontend", "front"}, {"backend", "back"}),
     ({"api"}, {"banco", "database", "sql", "modelo", "model"}),
     ({"codigo", "code"}, {"teste", "testes", "test", "tests"}),
-    ({"arquitetura", "architecture", "plano", "plan"}, {"implementacao", "codigo", "code", "implemente"}),
+    (
+        {"arquitetura", "architecture", "plano", "plan"},
+        {"implementacao", "codigo", "code", "implemente"},
+    ),
     ({"documentacao", "docs"}, {"codigo", "code", "api"}),
 ]
 REASONING_LEXICON = {
@@ -523,10 +528,15 @@ class TaskClassifier:
         for category, centroid in self._centroids.items():
             centroid_similarity = _clamp(_cosine(vector, centroid))
             prototype_similarity = max(
-                (_clamp(_cosine(vector, prototype)) for prototype in self._prototype_vectors[category]),
+                (
+                    _clamp(_cosine(vector, prototype))
+                    for prototype in self._prototype_vectors[category]
+                ),
                 default=0.0,
             )
-            similarities[category] = _clamp(0.45 * centroid_similarity + 0.55 * prototype_similarity)
+            similarities[category] = _clamp(
+                0.45 * centroid_similarity + 0.55 * prototype_similarity
+            )
         return similarities
 
     def _detect_language(self, text: str, tokens: set[str]) -> str:
@@ -562,14 +572,18 @@ class TaskClassifier:
             code_signal += 0.55
         if tokens & ERROR_TERMS and tokens & FIX_VERBS:
             code_signal += 0.45
-        lexicon_score = min(0.75, sum(weight for term, weight in CODE_LEXICON.items() if term in tokens))
+        lexicon_score = min(
+            0.75, sum(weight for term, weight in CODE_LEXICON.items() if term in tokens)
+        )
         code_signal += lexicon_score
         code_signal = _clamp(code_signal)
 
         plan_hits = len(tokens & PLAN_LEXICON)
         build_hits = len(tokens & BUILD_LEXICON)
         deliverable_hits = sum(
-            1 for first_group, second_group in DELIVERABLE_PAIRS if (tokens & first_group) and (tokens & second_group)
+            1
+            for first_group, second_group in DELIVERABLE_PAIRS
+            if (tokens & first_group) and (tokens & second_group)
         )
         if plan_hits and build_hits:
             collaboration_signal = 0.55
@@ -584,7 +598,9 @@ class TaskClassifier:
 
         sentence_count = len([part for part in SENTENCE_SPLIT_PATTERN.split(text) if part.strip()])
         question_count = len(QUESTION_PATTERN.findall(text))
-        connector_hits = sum(1 for phrase in COMPLEXITY_CONNECTORS if _contains_phrase(normalized, phrase))
+        connector_hits = sum(
+            1 for phrase in COMPLEXITY_CONNECTORS if _contains_phrase(normalized, phrase)
+        )
         constraint_hits = len(tokens & CONSTRAINT_LEXICON)
         reasoning_hits = len(tokens & REASONING_LEXICON)
         complexity = _clamp(
@@ -623,12 +639,11 @@ class TaskClassifier:
 
         code_score = _clamp(cw * similarities["code"] + sw * structural.code)
         general_score = _clamp(
-            cw * similarities["general"]
-            + sw * structural.general_boost
-            + 0.25 * (1.0 - code_score)
+            cw * similarities["general"] + sw * structural.general_boost + 0.25 * (1.0 - code_score)
         )
         reasoning_score = _clamp(
-            cw * similarities["reasoning"] + sw * max(structural.reasoning, structural.complexity * 0.7)
+            cw * similarities["reasoning"]
+            + sw * max(structural.reasoning, structural.complexity * 0.7)
         )
         collaboration_base = max(
             similarities["collaboration"],
@@ -664,13 +679,16 @@ class TaskClassifier:
         previous_user_messages = [
             message.content.strip()
             for message in messages
-            if message.role == "user" and message.content.strip() and message.content.strip() != user_text.strip()
+            if message.role == "user"
+            and message.content.strip()
+            and message.content.strip() != user_text.strip()
         ]
         is_follow_up = len(tokens) <= 16 or FOLLOW_UP_PATTERN.search(normalized) is not None
         if self._config.inherit_context and previous_user_messages and is_follow_up:
             recent_user = previous_user_messages[-1][:4000]
             recent_assistant_code = any(
-                message.role == "assistant" and "```" in (message.content or "") for message in messages[-4:]
+                message.role == "assistant" and "```" in (message.content or "")
+                for message in messages[-4:]
             )
             combined = f"{recent_user}\n{user_text}"
             profile = self._profile_for_text(combined, context_inherited=True)

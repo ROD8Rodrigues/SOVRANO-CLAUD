@@ -1,3 +1,5 @@
+# Copyright © 2026 Christopher Chanquet — SOVRANO.
+
 from __future__ import annotations
 
 import json
@@ -74,7 +76,12 @@ async def test_ollama_streaming_options_and_message_normalization() -> None:
                 }
             ],
         },
-        {"role": "tool", "tool_call_id": "call_1", "name": "sovrano_memory_search", "content": "{}"},
+        {
+            "role": "tool",
+            "tool_call_id": "call_1",
+            "name": "sovrano_memory_search",
+            "content": "{}",
+        },
     ]
     options = GenerationOptions(
         temperature=0.2,

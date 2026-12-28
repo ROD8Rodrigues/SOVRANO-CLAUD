@@ -1,3 +1,5 @@
+# Copyright © 2026 Christopher Chanquet — SOVRANO.
+
 from __future__ import annotations
 
 import json
@@ -83,11 +85,11 @@ class ToolRegistry:
         except ToolError:
             raise
         except Exception as exc:
-            logger.warning("Falha controlada ao executar ferramenta %s: %s", name, exc)
+            logger.warning("Falha ao executar ferramenta %s tipo=%s", name, type(exc).__name__)
             raise ToolError(f"Falha ao executar a ferramenta '{name}': {exc}") from exc
 
 
-def _parse_arguments(arguments: str | dict[str, Any] | None) -> dict[str, Any]:
+def parse_tool_arguments(arguments: str | dict[str, Any] | None) -> dict[str, Any]:
     if arguments is None:
         return {}
     if isinstance(arguments, dict):
@@ -102,10 +104,6 @@ def _parse_arguments(arguments: str | dict[str, Any] | None) -> dict[str, Any]:
     if not isinstance(parsed, dict):
         raise ToolError("Argumentos da ferramenta devem ser um objeto JSON.")
     return parsed
-
-
-def parse_tool_arguments(arguments: str | dict[str, Any] | None) -> dict[str, Any]:
-    return _parse_arguments(arguments)
 
 
 def _is_within(path: Path, root: Path) -> bool:
@@ -190,9 +188,7 @@ def build_tool_registry(
             raise ToolError("Arquivo não encontrado nas raízes autorizadas.")
         size = target.stat().st_size
         if size > max_file_bytes:
-            raise ToolError(
-                f"Arquivo excede o limite autorizado de {max_file_bytes} bytes."
-            )
+            raise ToolError(f"Arquivo excede o limite autorizado de {max_file_bytes} bytes.")
         try:
             content = target.read_text(encoding="utf-8")
         except UnicodeDecodeError as exc:

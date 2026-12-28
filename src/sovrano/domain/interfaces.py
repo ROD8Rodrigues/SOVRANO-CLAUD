@@ -1,3 +1,5 @@
+# Copyright © 2026 Christopher Chanquet — SOVRANO.
+
 from __future__ import annotations
 
 from collections.abc import AsyncIterator
@@ -64,7 +66,9 @@ class MemoryRepository(Protocol):
 
     def delete(self, record_id: str) -> bool: ...
 
-    def delete_filtered(self, *, kind: str | None = None, conversation_id: str | None = None) -> int: ...
+    def delete_filtered(
+        self, *, kind: str | None = None, conversation_id: str | None = None
+    ) -> int: ...
 
     def search_fts(
         self,

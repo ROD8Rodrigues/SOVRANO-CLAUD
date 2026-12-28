@@ -1,3 +1,5 @@
+# Copyright © 2026 Christopher Chanquet — SOVRANO.
+
 from __future__ import annotations
 
 import argparse
@@ -82,9 +84,7 @@ def benchmark_router(iterations: int) -> dict[str, object]:
     return {
         "iterations": iterations,
         "overall": _summary(all_samples),
-        "per_category": {
-            category: _summary(samples) for category, samples in per_category.items()
-        },
+        "per_category": {category: _summary(samples) for category, samples in per_category.items()},
         "sample_routes": routes,
     }
 
@@ -176,7 +176,9 @@ def _request_samples(
     return samples, status_code
 
 
-def benchmark_http(base_url: str, iterations: int, inference_prompt: str | None) -> dict[str, object]:
+def benchmark_http(
+    base_url: str, iterations: int, inference_prompt: str | None
+) -> dict[str, object]:
     import httpx
 
     api_key = os.environ.get("SOVRANO_API_KEY", "")
@@ -232,9 +234,7 @@ def benchmark_http(base_url: str, iterations: int, inference_prompt: str | None)
                 completion_tokens = usage.get("completion_tokens") or 0
                 entry["completion_tokens"] = completion_tokens
                 entry["tokens_per_second"] = (
-                    round(completion_tokens / (elapsed_ms / 1000), 2)
-                    if elapsed_ms > 0
-                    else None
+                    round(completion_tokens / (elapsed_ms / 1000), 2) if elapsed_ms > 0 else None
                 )
                 entry["sovrano"] = {
                     "route": data.get("sovrano", {}).get("route"),

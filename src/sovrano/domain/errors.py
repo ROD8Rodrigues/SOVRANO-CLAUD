@@ -1,3 +1,5 @@
+# Copyright © 2026 Christopher Chanquet — SOVRANO.
+
 from __future__ import annotations
 
 
@@ -29,7 +31,9 @@ class SovranoError(Exception):
 
 class ConfigurationError(SovranoError):
     def __init__(self, message: str) -> None:
-        super().__init__(message, code="configuration_error", error_type="server_error", status_code=500)
+        super().__init__(
+            message, code="configuration_error", error_type="server_error", status_code=500
+        )
 
 
 class ValidationError(SovranoError):
@@ -39,12 +43,16 @@ class ValidationError(SovranoError):
 
 class AuthenticationError(SovranoError):
     def __init__(self, message: str = "Chave de API ausente ou inválida.") -> None:
-        super().__init__(message, code="invalid_api_key", error_type="authentication_error", status_code=401)
+        super().__init__(
+            message, code="invalid_api_key", error_type="authentication_error", status_code=401
+        )
 
 
 class AuthorizationError(SovranoError):
     def __init__(self, message: str) -> None:
-        super().__init__(message, code="permission_denied", error_type="authorization_error", status_code=403)
+        super().__init__(
+            message, code="permission_denied", error_type="authorization_error", status_code=403
+        )
 
 
 class ModelUnavailableError(SovranoError):
@@ -75,12 +83,16 @@ class UnsupportedOperationError(SovranoError):
 
 class ToolError(SovranoError):
     def __init__(self, message: str, *, status_code: int = 400) -> None:
-        super().__init__(message, code="tool_error", error_type="tool_error", status_code=status_code)
+        super().__init__(
+            message, code="tool_error", error_type="tool_error", status_code=status_code
+        )
 
 
 class GenerationCancelledError(SovranoError):
     def __init__(self, message: str = "Geração cancelada.") -> None:
-        super().__init__(message, code="generation_cancelled", error_type="cancelled", status_code=499)
+        super().__init__(
+            message, code="generation_cancelled", error_type="cancelled", status_code=499
+        )
 
 
 class RequestTimeoutError(SovranoError):

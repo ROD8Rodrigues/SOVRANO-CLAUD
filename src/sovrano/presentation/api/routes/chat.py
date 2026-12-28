@@ -1,3 +1,5 @@
+# Copyright © 2026 Christopher Chanquet — SOVRANO.
+
 from __future__ import annotations
 
 import asyncio
@@ -161,10 +163,9 @@ async def chat_completions(
             yield sse_data("[DONE]")
         except SovranoError as exc:
             logger.warning(
-                "Erro durante streaming request_id=%s code=%s: %s",
+                "Erro durante streaming request_id=%s code=%s",
                 request_id,
                 exc.code,
-                exc.message,
             )
             yield sse_data(exc.to_payload())
             yield sse_data("[DONE]")

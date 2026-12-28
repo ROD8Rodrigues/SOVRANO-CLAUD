@@ -1,3 +1,5 @@
+# Copyright © 2026 Christopher Chanquet — SOVRANO.
+
 param(
     [string]$CoreModel = "qwen3:1.7b",
     [string]$CodeModel = "",

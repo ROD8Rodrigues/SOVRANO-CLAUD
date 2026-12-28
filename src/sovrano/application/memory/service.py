@@ -1,3 +1,5 @@
+# Copyright © 2026 Christopher Chanquet — SOVRANO.
+
 from __future__ import annotations
 
 import asyncio
@@ -34,7 +36,9 @@ def _char_ngrams(text: str) -> set[str]:
     normalized = _normalize_text(text)
     if len(normalized) < NGRAM_SIZE:
         return {normalized} if normalized else set()
-    return {normalized[index : index + NGRAM_SIZE] for index in range(len(normalized) - NGRAM_SIZE + 1)}
+    return {
+        normalized[index : index + NGRAM_SIZE] for index in range(len(normalized) - NGRAM_SIZE + 1)
+    }
 
 
 def _ngram_similarity(left: str, right: str) -> float:
@@ -141,7 +145,10 @@ class SharedMemoryService:
         try:
             vectors = await self._embedder.embed(texts)
         except Exception as exc:
-            logger.warning("Falha ao gerar embeddings de memória; usando busca lexical: %s", exc)
+            logger.warning(
+                "Falha ao gerar embeddings de memória; usando busca lexical tipo=%s",
+                type(exc).__name__,
+            )
             return None
         if len(vectors) != len(texts) or any(not vector for vector in vectors):
             logger.warning("Embeddings inválidos recebidos; usando busca lexical.")
@@ -217,11 +224,15 @@ class SharedMemoryService:
             return None
         updated = existing.model_copy(
             update={
-                "content": self._validate_content(content) if content is not None else existing.content,
+                "content": self._validate_content(content)
+                if content is not None
+                else existing.content,
                 "kind": self._validate_kind(kind) if kind is not None else existing.kind,
                 "tags": self._validate_tags(tags) if tags is not None else existing.tags,
                 "metadata": dict(metadata) if metadata is not None else existing.metadata,
-                "expires_at": self._compute_expiry(expires_at) if expires_at is not None else existing.expires_at,
+                "expires_at": self._compute_expiry(expires_at)
+                if expires_at is not None
+                else existing.expires_at,
                 "updated_at": _utc_now().isoformat(),
             }
         )
@@ -306,7 +317,9 @@ class SharedMemoryService:
         vector_weight = self._config.vector_weight
         for record in active_records:
             fts_normalized = (
-                min(1.0, fts_scores[record.id] / max_fts) if record.id in fts_scores and max_fts > 0 else 0.0
+                min(1.0, fts_scores[record.id] / max_fts)
+                if record.id in fts_scores and max_fts > 0
+                else 0.0
             )
             lexical_score = max(
                 fts_normalized,
@@ -317,7 +330,9 @@ class SharedMemoryService:
             if query_vector is not None and record.id in embeddings:
                 vector_score = max(0.0, _cosine_similarity(query_vector, embeddings[record.id]))
             if vector_score is None:
-                combined = 0.65 * lexical_score + 0.35 * _ngram_similarity(cleaned_query, record.content)
+                combined = 0.65 * lexical_score + 0.35 * _ngram_similarity(
+                    cleaned_query, record.content
+                )
             else:
                 combined = vector_weight * vector_score + (1 - vector_weight) * lexical_score
             if combined <= 0.0:
@@ -346,8 +361,7 @@ class SharedMemoryService:
         used_chars = 0
         for hit in hits:
             entry = (
-                f"[memória:{hit.record.kind}|score={hit.score:.2f}]\n"
-                f"{hit.record.content.strip()}"
+                f"[memória:{hit.record.kind}|score={hit.score:.2f}]\n{hit.record.content.strip()}"
             )
             if used_chars + len(entry) > self._config.max_chars:
                 remaining = self._config.max_chars - used_chars

@@ -1,3 +1,5 @@
+# Copyright © 2026 Christopher Chanquet — SOVRANO.
+
 from __future__ import annotations
 
 import logging
@@ -31,12 +33,12 @@ def _register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(SovranoError)
     async def handle_sovrano_error(request: Request, exc: SovranoError) -> JSONResponse:
         log = logger.warning if exc.status_code < 500 else logger.error
+        # Mensagens dos provedores podem conter dados da requisição.
         log(
-            "Erro tratado path=%s status=%s code=%s: %s",
+            "Erro tratado path=%s status=%s code=%s",
             request.url.path,
             exc.status_code,
             exc.code,
-            exc.message,
         )
         return JSONResponse(exc.to_payload(), status_code=exc.status_code)
 
@@ -49,7 +51,7 @@ def _register_exception_handlers(app: FastAPI) -> None:
             location = ".".join(str(part) for part in error.get("loc", ()))
             details.append(f"{location}: {error.get('msg', 'valor inválido')}")
         message = "Requisição inválida: " + "; ".join(details[:5])
-        logger.warning("Validação falhou path=%s: %s", request.url.path, message)
+        logger.warning("Validação falhou path=%s", request.url.path)
         return JSONResponse(
             {
                 "error": {

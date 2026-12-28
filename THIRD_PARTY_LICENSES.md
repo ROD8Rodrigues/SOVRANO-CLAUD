@@ -6,6 +6,9 @@ repositório e não se atribui a autoria de código ou modelos de terceiros.
 
 ## Projetos de referência (Qwen)
 
+Fontes oficiais: [Qwen3](https://github.com/QwenLM/Qwen3) e
+[Qwen3-Coder](https://github.com/QwenLM/Qwen3-Coder).
+
 Os repositórios de referência foram clonados apenas para análise local e estão ignorados
 pelo Git em `references/` (não fazem parte do pacote distribuído). Nenhum arquivo de código
 desses repositórios foi copiado para `src/sovrano`.

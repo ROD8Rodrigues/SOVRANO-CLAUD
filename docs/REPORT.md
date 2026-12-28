@@ -1,5 +1,33 @@
 # Relatório final da entrega — SOVRANO Claud
 
+## Revisão para publicação
+
+- Revisão do código próprio em `src/`, `scripts/`, `tests/`, `training/` e dos
+  arquivos de instalação, empacotamento e configuração. O motor, os provedores
+  e a memória mantêm os contratos existentes; a WebUI tem repositório próprio.
+- Sete separadores decorativos removidos da orquestração. As diretivas de
+  tipo e lint foram preservadas. O comentário de segurança sobre os logs
+  explica por que as mensagens de erro dos provedores não são registradas.
+- O parser de argumentos de ferramentas foi consolidado em uma função. O
+  carregamento de configuração passou a diagnosticar seções inválidas sem
+  imprimir os valores recebidos. `python-dotenv`, já utilizado no código,
+  passou a ser declarado diretamente; `pydantic-settings` não era importado.
+- Baseline: 81 testes aprovados. Após a revisão: 83 aprovados, com o mesmo
+  aviso de depreciação do `TestClient`. Ruff, compilação Python e sintaxe
+  Bash/PowerShell aprovados. Não há verificador estático de tipos configurado.
+- Smoke HTTP com Uvicorn e SQLite temporário: saúde, identidade única,
+  status, recursos e operações de memória responderam conforme esperado.
+  A geração retornou 503 `model_unavailable`; os contratos dos provedores
+  foram testados com dublês, sem inferência real.
+- `LICENSE` e `NOTICE` foram preservados. A revisão do índice e histórico
+  não identificou credenciais reais, pesos, bancos ou dados privados.
+  Esta revisão não equivale a uma varredura de CVEs ou teste de penetração.
+- Verificação de comandos continua opcional e depende de configuração do
+  operador. O diretório de trabalho não é um sandbox, e o timeout de um
+  comando não garante encerrar todos os seus processos descendentes.
+
+## Entrega inicial
+
 Data: 2026-12-28
 
 ## 1. Identidade e objetivo

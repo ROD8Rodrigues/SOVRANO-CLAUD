@@ -1,3 +1,5 @@
+# Copyright © 2026 Christopher Chanquet — SOVRANO.
+
 from sovrano.domain.entities import (
     ChatMessage,
     EngineResult,

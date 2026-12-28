@@ -1,3 +1,5 @@
+# Copyright © 2026 Christopher Chanquet — SOVRANO.
+
 from __future__ import annotations
 
 import json
@@ -153,6 +155,27 @@ def test_env_boolean_validation(monkeypatch) -> None:
         load_config()
 
 
+@pytest.mark.parametrize(
+    "security",
+    [
+        "valor-sensivel-de-teste",
+        {"admin_api_key": {"valor": "valor-sensivel-de-teste"}},
+    ],
+)
+def test_invalid_config_does_not_expose_input(tmp_path, security) -> None:
+    from sovrano.domain.errors import ConfigurationError
+
+    config = load_config().model_dump()
+    config["security"] = security
+    config_path = tmp_path / "config.json"
+    config_path.write_text(json.dumps(config), encoding="utf-8")
+
+    with pytest.raises(ConfigurationError, match="security") as error:
+        load_config(config_path)
+
+    assert "valor-sensivel-de-teste" not in str(error.value)
+
+
 class _RequestStub:
     def __init__(self, client_host: str | None, headers: dict[str, str] | None = None) -> None:
         self.client = type("Client", (), {"host": client_host})() if client_host else None
@@ -160,7 +183,9 @@ class _RequestStub:
 
 
 async def test_auth_guard_loopback_and_keys() -> None:
-    guard_open = AuthGuard(SecurityConfig(api_key="", admin_api_key="", allow_loopback_without_auth=True))
+    guard_open = AuthGuard(
+        SecurityConfig(api_key="", admin_api_key="", allow_loopback_without_auth=True)
+    )
     await guard_open.require_api(_RequestStub("127.0.0.1"))
     await guard_open.require_admin(_RequestStub("::1"))
     with pytest.raises(AuthorizationError):
@@ -185,16 +210,24 @@ async def test_auth_guard_loopback_and_keys() -> None:
         await guard_keys.require_api(_RequestStub("127.0.0.1"))
     await guard_keys.require_api(_RequestStub("10.0.0.5", {"Authorization": "Bearer api-secreta"}))
     await guard_keys.require_api(_RequestStub("10.0.0.5", {"X-API-Key": "api-secreta"}))
-    await guard_keys.require_api(_RequestStub("10.0.0.5", {"Authorization": "Bearer admin-secreta"}))
+    await guard_keys.require_api(
+        _RequestStub("10.0.0.5", {"Authorization": "Bearer admin-secreta"})
+    )
     with pytest.raises(AuthenticationError, match="inválida"):
         await guard_keys.require_api(_RequestStub("10.0.0.5", {"Authorization": "Bearer errada"}))
-    await guard_keys.require_admin(_RequestStub("10.0.0.5", {"Authorization": "Bearer admin-secreta"}))
+    await guard_keys.require_admin(
+        _RequestStub("10.0.0.5", {"Authorization": "Bearer admin-secreta"})
+    )
     with pytest.raises(AuthorizationError, match="administrativa"):
-        await guard_keys.require_admin(_RequestStub("10.0.0.5", {"Authorization": "Bearer api-secreta"}))
+        await guard_keys.require_admin(
+            _RequestStub("10.0.0.5", {"Authorization": "Bearer api-secreta"})
+        )
     with pytest.raises(AuthenticationError, match="ausente"):
         await guard_keys.require_admin(_RequestStub("10.0.0.5"))
 
-    guard_admin_only = AuthGuard(SecurityConfig(api_key="", admin_api_key="admin", allow_loopback_without_auth=True))
+    guard_admin_only = AuthGuard(
+        SecurityConfig(api_key="", admin_api_key="admin", allow_loopback_without_auth=True)
+    )
     with pytest.raises(AuthenticationError):
         await guard_admin_only.require_api(_RequestStub("10.0.0.5"))
     await guard_admin_only.require_api(_RequestStub("10.0.0.5", {"Authorization": "Bearer admin"}))

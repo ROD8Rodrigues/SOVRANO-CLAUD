@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Copyright © 2026 Christopher Chanquet — SOVRANO.
 set -euo pipefail
 
 CORE_MODEL="qwen3:1.7b"

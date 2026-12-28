@@ -1,3 +1,5 @@
+# Copyright © 2026 Christopher Chanquet — SOVRANO.
+
 from __future__ import annotations
 
 import asyncio
@@ -209,7 +211,9 @@ def test_chat_completion_collaboration_disabled_uses_single_engine(api_factory) 
     assert len(env.fake.calls) == 1
 
 
-def test_chat_completion_missing_code_model_returns_clear_error_without_substitution(api_factory) -> None:
+def test_chat_completion_missing_code_model_returns_clear_error_without_substitution(
+    api_factory,
+) -> None:
     fake = FakeProvider(models=["qwen3:1.7b"])
     env = api_factory(fake)
     response = env.chat(
@@ -296,9 +300,7 @@ def test_streaming_core_route(api) -> None:
     assert final["choices"][0]["finish_reason"] == "stop"
     assert final["sovrano"]["route"] == "core"
     assert final["sovrano"]["internal_models"] == {"core": "qwen3:1.7b"}
-    usage_chunks = [
-        event for event in events if isinstance(event, dict) and event.get("usage")
-    ]
+    usage_chunks = [event for event in events if isinstance(event, dict) and event.get("usage")]
     assert usage_chunks[-1]["usage"]["total_tokens"] == 16
     assert usage_chunks[-1]["choices"] == []
 
@@ -607,7 +609,9 @@ def test_read_file_tool_requires_explicit_approval_and_respects_allowed_roots(
             )
         ]
 
-    env.fake.queue(tool_call("notas.txt", "c1"), [ProviderChunk(content="primeira", finish_reason="stop")])
+    env.fake.queue(
+        tool_call("notas.txt", "c1"), [ProviderChunk(content="primeira", finish_reason="stop")]
+    )
     denied = env.chat([{"role": "user", "content": "Leia o arquivo notas.txt"}])
     assert denied.status_code == 200
     tool_message = [m for m in env.fake.calls[1].messages if m["role"] == "tool"][-1]

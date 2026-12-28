@@ -3,9 +3,13 @@
 **Unified Artificial Intelligence Engine**  
 Organização **SOVRANO** · Desenvolvedor **Christopher Chanquet** · 2026  
 Slogan: *Intelligenza senza compromessi.*  
+Slogan técnico: **One Identity. Multiple Intelligence Engines.**
+
 Modelo público unificado: **`sovrano-claud`**
 
 > Copyright © 2026 Christopher Chanquet — SOVRANO.
+
+SOVRANO Claud — A unified, local-first AI engine combining Qwen3 and Qwen3-Coder for intelligent reasoning, software engineering, adaptive model routing, and personal assistance through a single API.
 
 O SOVRANO Claud é um motor de inteligência artificial local-first que combina dois papéis
 internos — **SOVRANO Core** (baseado em Qwen3) e **SOVRANO Code** (baseado em
@@ -28,7 +32,7 @@ respectivos autores sob suas próprias licenças (consulte [LICENSE](LICENSE),
 | Inferência real com Qwen3/Qwen3-Coder | **Não validada**: Ollama e pesos não estão instalados; download exige autorização explícita |
 | Modelo `qwen3-coder:30b` em 8 GB de RAM | **Incompatível** com o orçamento de memória; nenhuma substituição silenciosa é feita |
 | Plugin da WebUI SOVRANO | Criado localmente em `UIUX/libre-webui/plugins/sovrano-claud.json`; não publicado |
-| Publicação no GitHub | Preparada localmente; **não enviada** sem autorização explícita |
+| Código do motor | [Repositório oficial SOVRANO-CLAUD](https://github.com/ROD8Rodrigues/SOVRANO-CLAUD) |
 
 ## Requisitos
 
@@ -261,6 +265,9 @@ Resultados medidos nesta máquina estão em [docs/BENCHMARKS.md](docs/BENCHMARKS
 
 ## Integração com a WebUI SOVRANO
 
+A [SOVRANO WebUI](https://github.com/ROD8Rodrigues/SOVRANO) é mantida em um
+repositório independente.
+
 Plugin mínimo criado localmente em
 `UIUX/libre-webui/plugins/sovrano-claud.json` (fora deste repositório), com o fingerprint
 do manifest registrado no mapa de âncoras confiáveis
@@ -310,6 +317,12 @@ SOVRANO-Claud/
 - [docs/WEBUI_INTEGRATION.md](docs/WEBUI_INTEGRATION.md) — integração mínima com a WebUI
 - [docs/REPORT.md](docs/REPORT.md) — relatório final da entrega
 - [MODEL_CARD.md](MODEL_CARD.md) — cartão do modelo/identidade
+
+## Roadmap
+
+- Validar a inferência e medir latência com Qwen3 em Ollama.
+- Validar Qwen3-Coder e o fluxo colaborativo em hardware compatível.
+- Avaliar PostgreSQL/pgvector quando o volume de memória justificar um servidor dedicado.
 
 ## Licença
 
