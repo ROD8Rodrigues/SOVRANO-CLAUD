@@ -2,15 +2,14 @@
 
 ## Princípio
 
-A integração é **mínima e não invasiva**: a WebUI SOVRANO existente (`UIUX/libre-webui`)
+A integração é **mínima e não invasiva**: a [WebUI SOVRANO](https://github.com/ROD8Rodrigues/SOVRANO)
 continua com seu design, seu frontend e seus provedores Ollama/OpenAI intactos. O SOVRANO
 Claud é adicionado como mais um provedor OpenAI-compatible por meio de um arquivo de
 plugin JSON.
 
-Foram feitas duas alterações locais na WebUI, fora do repositório `SOVRANO-Claud`:
+Foram feitas duas alterações na WebUI, fora do repositório `SOVRANO-Claud`:
 
-1. Criação de `plugins/sovrano-claud.json`:
-   `C:\Users\Rede Krill\Desktop\UIUX\libre-webui\plugins\sovrano-claud.json`.
+1. Criação de `plugins/sovrano-claud.json` na raiz do projeto da WebUI.
 2. Registro da âncora de confiança (fingerprint SHA-256) do novo manifest em
    `backend/src/utils/pluginDefinitionTrust.ts`, no mapa
    `BUNDLED_PLUGIN_DEFINITION_FINGERPRINTS`: o carregador da WebUI só considera uma
@@ -18,9 +17,8 @@ Foram feitas duas alterações locais na WebUI, fora do repositório `SOVRANO-Cl
    compilada. O valor registrado é
    `34da6ffff1dde743fd4c279bd1ec9418b1346c4b17d2233a434d461c13156339`.
 
-O backend da WebUI foi recompilado localmente (`npm run build:backend`). Nenhuma dessas
-alterações foi commitada ou publicada sem autorização explícita; o design e os plugins
-existentes não foram modificados.
+O backend da WebUI foi recompilado localmente (`npm run build:backend`). O design e
+os plugins existentes foram preservados.
 
 ## Plugin criado
 
@@ -110,5 +108,4 @@ Cada variável do arquivo real também possui `description` (omitida aqui por br
   (identidade única) e chamada de chat retornando 503 claro na ausência de modelos, além
   do formato de respostas/streaming coberto pelos testes automatizados.
 - **Pendente**: abrir a WebUI em execução e confirmar visualmente o provedor e o streaming
-  com um modelo real instalado; e autorizar commit/publicação das alterações locais no
-  repositório da WebUI (não feito sem autorização explícita).
+  com um modelo real instalado.

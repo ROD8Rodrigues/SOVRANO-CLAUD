@@ -31,7 +31,7 @@ respectivos autores sob suas próprias licenças (consulte [LICENSE](LICENSE),
 | Smoke test HTTP real | Executado em servidor local; `/health`, `/v1/models`, memória e erros validados |
 | Inferência real com Qwen3/Qwen3-Coder | **Não validada**: Ollama e pesos não estão instalados; download exige autorização explícita |
 | Modelo `qwen3-coder:30b` em 8 GB de RAM | **Incompatível** com o orçamento de memória; nenhuma substituição silenciosa é feita |
-| Plugin da WebUI SOVRANO | Criado localmente em `UIUX/libre-webui/plugins/sovrano-claud.json`; não publicado |
+| Plugin da WebUI SOVRANO | Manifesto `plugins/sovrano-claud.json` no projeto da WebUI |
 | Código do motor | [Repositório oficial SOVRANO-CLAUD](https://github.com/ROD8Rodrigues/SOVRANO-CLAUD) |
 
 ## Requisitos
@@ -269,13 +269,12 @@ A [SOVRANO WebUI](https://github.com/ROD8Rodrigues/SOVRANO) é mantida em um
 repositório independente.
 
 Plugin mínimo criado localmente em
-`UIUX/libre-webui/plugins/sovrano-claud.json` (fora deste repositório), com o fingerprint
+`plugins/sovrano-claud.json` na WebUI (fora deste repositório), com o fingerprint
 do manifest registrado no mapa de âncoras confiáveis
 (`backend/src/utils/pluginDefinitionTrust.ts`) e backend da WebUI recompilado localmente,
 sem alterar o design nem os provedores Ollama/OpenAI existentes. O plugin usa
 `api_mode: "chat_completions"`, `base_url: "http://localhost:8000/v1"` e
-`model_map: ["sovrano-claud"]`. Alterações locais ainda não commitadas/publicadas. Veja
-[docs/WEBUI_INTEGRATION.md](docs/WEBUI_INTEGRATION.md).
+`model_map: ["sovrano-claud"]`. Veja [docs/WEBUI_INTEGRATION.md](docs/WEBUI_INTEGRATION.md).
 
 ## Estrutura do projeto
 

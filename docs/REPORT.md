@@ -109,8 +109,7 @@ inclui pesos de modelos e não reivindica autoria sobre Qwen, Qwen3-Coder ou Qwe
   `FUSION_ASSESSMENT.md`, `HARDWARE.md`, `SECURITY.md`, `PERFORMANCE.md`,
   `BENCHMARKS.md`, `TRAINING.md`, `LICENSING.md`, `WEBUI_INTEGRATION.md` e este
   `REPORT.md`; exemplos não executados em `training/`.
-- **Integração com a WebUI SOVRANO** (fora deste repositório, em
-  `C:\Users\Rede Krill\Desktop\UIUX\libre-webui`):
+- **Integração com a [WebUI SOVRANO](https://github.com/ROD8Rodrigues/SOVRANO)** (fora deste repositório):
   - criado `plugins/sovrano-claud.json` com identidade única `sovrano-claud`,
     `api_mode: chat_completions`, `base_url: http://localhost:8000/v1`, autenticação via
     `SOVRANO_API_KEY` e variáveis nas mesmas faixas validadas pelo backend;
